@@ -1,0 +1,72 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "sd_xl_base_1.0.safetensors"
+    }
+  },
+  "2": {
+    "class_type": "AnimateDiffLoaderWithContext",
+    "inputs": {
+      "model_name": "animatediff_xl.safetensors",
+      "context_length": 16,
+      "context_stride": 1,
+      "context_overlap": 4
+    }
+  },
+  "3": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "",
+      "clip": ["1", 1]
+    }
+  },
+  "4": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "",
+      "clip": ["1", 1]
+    }
+  },
+  "5": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 832,
+      "height": 480,
+      "batch_size": 16
+    }
+  },
+  "6": {
+    "class_type": "KSamplerAdvanced",
+    "inputs": {
+      "seed": 0,
+      "steps": 20,
+      "cfg": 7.0,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 1.0,
+      "model": ["2", 0],
+      "positive": ["3", 0],
+      "negative": ["4", 0],
+      "latent_image": ["5", 0],
+      "start_at_step": 0,
+      "end_at_step": 20,
+      "return_with_leftover_noise": false
+    }
+  },
+  "7": {
+    "class_type": "VAEDecodeVideo",
+    "inputs": {
+      "samples": ["6", 0],
+      "vae": ["1", 2]
+    }
+  },
+  "8": {
+    "class_type": "SaveAnimatedWEBP",
+    "inputs": {
+      "images": ["7", 0],
+      "quality": 90,
+      "filename_prefix": "scene_anim"
+    }
+  }
+}
